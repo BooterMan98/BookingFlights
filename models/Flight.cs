@@ -1,4 +1,6 @@
 
+using CsvHelper.Configuration.Attributes;
+
 class Flight {
 
   public Guid Id { get; set; } = Guid.NewGuid();
@@ -14,7 +16,10 @@ class Flight {
 
   // Flights classes and seats
   public required FlightClass AvailableClasses { get; init; }
+  
+  [TypeConverter(typeof(FlightClassDictionaryConverter<int>))]
   public required Dictionary<FlightClass, int> AvailableSeats { get; set; } = [ ];
+  [TypeConverter(typeof(FlightClassDictionaryConverter<decimal>))]
   public required Dictionary<FlightClass, decimal> PricePerClass { get; set; } = [ ];
 
 }
