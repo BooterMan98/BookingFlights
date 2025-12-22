@@ -1,0 +1,20 @@
+
+class Flight {
+
+  public Guid Id { get; set; } = Guid.NewGuid();
+
+  // Departure
+  public required string DepartureCountry { get; init; }
+  public required DateTime DepartureDate { get; init; }
+  public required string DepartureAirport { get; init; }
+
+  // Arrival
+  public required string DestinationCountry { get; init; }
+  public required string ArrivalAirport { get; init; }
+
+  // Flights classes and seats
+  public required FlightClass AvailableClasses { get; init; }
+  public required Dictionary<FlightClass, int> AvailableSeats { get; set; } = [ ];
+  public required Dictionary<FlightClass, decimal> PricePerClass { get; set; } = [ ];
+
+}
