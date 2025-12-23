@@ -1,11 +1,57 @@
 
 using System.ComponentModel;
 using System.Globalization;
+using System.Text.Json;
 using CsvHelper;
 using CsvHelper.TypeConversion;
 
 class Reposository
 {
+  private static readonly string SaveLocation = "./data/";
+  private static readonly string UserLocation = $"{SaveLocation}users.json";
+
+  private static readonly string FlightsLocation = $"{SaveLocation}flights.json";
+  private static readonly string BookingsLocation = $"{SaveLocation}bookings.json";
+
+  public static bool SaveData<TType> (List<TType> data) where TType : ISavableData
+  {
+    string jsonString = JsonSerializer.Serialize(data);
+    string fileLocation;
+    switch (data)
+    {
+      case List<User> users:
+        fileLocation = UserLocation;
+        break;
+      case List<Flight> flights:
+        fileLocation = FlightsLocation;
+        break;
+      case List<Booking> bookings:
+        fileLocation = BookingsLocation;
+        break;
+      default:
+        return false;
+    }
+    Directory.CreateDirectory(SaveLocation);
+    File.WriteAllText(fileLocation, jsonString);
+    return true;
+  }
+
+  public static List<Flight> GetFlights()
+  {
+    string jsonString = File.ReadAllText(FlightsLocation);
+    return JsonSerializer.Deserialize<List<Flight>>(jsonString)!;
+  }
+
+public static List<Booking> GetBookings()
+  {
+    string jsonString = File.ReadAllText(BookingsLocation);
+    return JsonSerializer.Deserialize<List<Booking>>(jsonString)!;
+  }
+  public static List<User> GetUsers()
+  {
+    string jsonString = File.ReadAllText(UserLocation);
+    return JsonSerializer.Deserialize<List<User>>(jsonString)!;
+  }
   public static List<Flight> GetAllFlights() => [
     new Flight {
       DepartureCountry = "USA",

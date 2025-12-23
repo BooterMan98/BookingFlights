@@ -1,6 +1,6 @@
 
 
-class User
+class User : ISavableData
 {
   public Guid Id { get; init; } = Guid.NewGuid();
   public UserType Role { get; init; } = UserType.Client;  

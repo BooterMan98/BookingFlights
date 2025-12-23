@@ -1,7 +1,7 @@
 
 using CsvHelper.Configuration.Attributes;
 
-class Flight {
+class Flight : ISavableData {
 
   public Guid Id { get; set; } = Guid.NewGuid();
 
