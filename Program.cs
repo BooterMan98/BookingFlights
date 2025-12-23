@@ -1,23 +1,11 @@
 ﻿// See https://aka.ms/new-console-template for more information
+using System.Text;
+
 Console.WriteLine("Hello, World!");
-var list = Reposository.GetAllFlights();
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
-var oldUserList = Reposository.GetUsers();
-var algo = Reposository.Read();
-Reposository.SaveData(list);
+Controller controller = new();
 
-List<User> users = [
-  new()
-    {
-      FirstName = "Admin",
-      LastName = "Admin",
-      Role = UserType.Admin
-    },
-  new()
-    {
-      FirstName = "César",
-      LastName = "Paulangelo",
-    },
-];
-
-Reposository.SaveData(users);
+controller.FirstAction();
+controller.salute();
