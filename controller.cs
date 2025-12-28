@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.ComponentModel.DataAnnotations;
 
+using AirportBookingApp.Domain;
+
 class Controller
 {
   private User? CurrentUser { get; set; }

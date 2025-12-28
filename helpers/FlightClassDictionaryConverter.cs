@@ -4,6 +4,7 @@ using System.Numerics;
 using CsvHelper;
 using CsvHelper.Configuration;
 using CsvHelper.TypeConversion;
+using AirportBookingApp.Domain;
 
 /// <summary> 
 /// Converter to and from strings for dicts that have FlightClass type as key and an INumber as value.  

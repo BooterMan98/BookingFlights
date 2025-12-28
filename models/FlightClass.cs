@@ -1,5 +1,7 @@
+namespace AirportBookingApp.Domain;
+
 [Flags]
-enum FlightClass
+public enum FlightClass
 {
   Economy               = 0b0001,
   EconomyPlus           = 0b0010,

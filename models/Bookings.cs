@@ -1,4 +1,6 @@
-class Booking : ISavableData
+namespace AirportBookingApp.Domain;
+
+public class Booking : ISavableData
 {
   public required Guid Id { get; init; }
   public required Guid PassengerId { get; init; }

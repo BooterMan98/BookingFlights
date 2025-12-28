@@ -1,7 +1,8 @@
-
 using CsvHelper.Configuration.Attributes;
+namespace AirportBookingApp.Domain;
 
-class Flight : ISavableData {
+public class Flight : ISavableData
+{
 
   public Guid Id { get; set; } = Guid.NewGuid();
 

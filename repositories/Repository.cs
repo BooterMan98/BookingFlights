@@ -3,9 +3,10 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;
 using CsvHelper;
-using CsvHelper.TypeConversion;
+using AirportBookingApp.Domain;
 
-class Reposository
+// namespace AirportBookingApp.Persistence;
+public class Reposository
 {
   private static readonly string SaveLocation = "./data/";
   private static readonly string UserLocation = $"{SaveLocation}users.json";

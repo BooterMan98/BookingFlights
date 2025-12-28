@@ -1,5 +1,6 @@
+namespace AirportBookingApp.Domain;
 
-enum UserType {
+public enum UserType {
   Client,
   Admin
 }
