@@ -25,4 +25,33 @@ public class Flight : ISavableData
   [TypeConverter(typeof(FlightClassDictionaryConverter<decimal>))]
   public required Dictionary<FlightClass, decimal> PricePerClass { get; set; } = [ ];
 
+
+  public override string ToString()
+  {
+          var template = """
+      Flight from {0} to {1} at {2},
+      Departing from airport {3}. Arriving at airport {4}
+      Classes available: {5}
+      Prices per Class: {6}
+      ---
+      """;
+
+      var pricePerClassTemplate = "{0}: ${1}";
+      string pricesStr;
+      List<string> pricesList = [];
+      foreach (var flightClass in Enum.GetValues<FlightClass>())
+      {
+        if (AvailableClasses.HasFlag(flightClass))
+        {
+          var classPriceStr = string.Format(pricePerClassTemplate, flightClass, PricePerClass[flightClass]);
+          pricesList.Add(classPriceStr);
+        }
+      }
+      pricesStr = string.Join(" | ", pricesList);
+
+      return string.Format(template, DepartureCountry, DestinationCountry, DepartureDate,
+      DepartureAirport, ArrivalAirport, AvailableClasses, pricesStr);
+
+  }
+
 }

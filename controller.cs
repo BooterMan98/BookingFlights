@@ -11,6 +11,8 @@ class Controller
 {
   private User? CurrentUser { get; set; }
 
+  private IEnumerable<Flight> lastSearchResults = [];
+
   public void FirstAction()
   {
     while (CurrentUser == null)
@@ -65,6 +67,7 @@ class Controller
         break;
       }
       case Command.BookFlight: {
+        BookFlight();
         break;
       }
       case Command.ModifyUserBooking: {
@@ -230,34 +233,79 @@ class Controller
         shouldContinue = AskforStringInput("Do you want to add more parameters in your search? y/any");
       } while (shouldContinue == "y");
     }
+    lastSearchResults = filteredFlights;
     foreach (var flight in filteredFlights)
     {
-      var template = """
-      Flight from {0} to {1} at {2},
-      Departing from airport {3}. Arriving at airport {4}
-      Classes available: {5}
-      Prices per Class: {6}
-      ---
-      """;
-
-      var pricePerClassTemplate = "{0}: ${1}";
-      string pricesStr;
-      List<string> pricesList = [];
-      foreach (var flightClass in Enum.GetValues<FlightClass>())
-      {
-        if (flight.AvailableClasses.HasFlag(flightClass))
-        {
-          var classPriceStr = string.Format(pricePerClassTemplate, flightClass, flight.PricePerClass[flightClass]);
-          pricesList.Add(classPriceStr);
-        }
-      }
-      pricesStr = string.Join(" | ", pricesList);
       Console.WriteLine("#######");
 
-      Console.WriteLine(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate,
-      flight.DepartureAirport, flight.ArrivalAirport, flight.AvailableClasses, pricesStr);
+      Console.WriteLine(flight);
       Console.WriteLine("#######");
     }
   }
+
+  private void BookFlight()
+  {
+    if (CurrentUser is null) return;
+    if (!lastSearchResults.Any())
+    {
+      Console.WriteLine("No previous search results available. Please search for flights first.");
+      return;
+    }
+
+    var template = """
+    {0,-5}:
+
+    {1}
+    ---------
+    """;
+    var listDelimeter = "=========";
+  
+    Console.WriteLine(listDelimeter);
+    foreach ( (int index, Flight flight) in lastSearchResults.Index()) {
+      Console.WriteLine(template, index, flight);
+    }
+    Console.WriteLine(listDelimeter);
+    int chosenFlightIndex;
+    do {
+    chosenFlightIndex = AskforNumberInput<int>("Please select one flight from the list above. To select, enter the number of the flight");
+    } while (chosenFlightIndex < 0 || chosenFlightIndex > lastSearchResults.Count());
+
+  
+    var chosenFlight = lastSearchResults.ElementAt(chosenFlightIndex);
+    StringBuilder pricesPerClass = new();
+    foreach (var flightClass in Enum.GetValues<FlightClass>())
+    {
+      if (chosenFlight.AvailableClasses.HasFlag(flightClass)) {
+              var classPriceStr = $"{(int)flightClass} - {flightClass}: ${chosenFlight.PricePerClass[flightClass]}";
+              pricesPerClass.AppendLine(classPriceStr);
+
+      }
+    }
+    var flightClassPrompt = $"""
+    Please choose your preffered flight class from the following options
+    {pricesPerClass}
+    """;
+    FlightClass chosenClass;
+    bool isNotSingleFlag;
+    bool isClassNotAvailable;
+    do
+    {
+      chosenClass = AskForEnumInput<FlightClass>(flightClassPrompt);
+      isNotSingleFlag = ((int)chosenClass & ((int)chosenClass -1)) != 0;
+      isClassNotAvailable = !chosenFlight.AvailableClasses.HasFlag(chosenClass);
+    } while (isClassNotAvailable || isNotSingleFlag);
+    
+    Booking newBooking = new()
+    {
+      PassengerId = CurrentUser.Id,
+      FlightId = chosenFlight.Id,
+      BookedClass = chosenClass
+    };
+  
+    Reposository.addBooking(newBooking);
+    Console.WriteLine("Flight booked!");
+  }
+
+
 #endregion
 }

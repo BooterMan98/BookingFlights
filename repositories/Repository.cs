@@ -46,13 +46,30 @@ public class Reposository
 
 public static List<Booking> GetBookings()
   {
-    string jsonString = File.ReadAllText(BookingsLocation);
+    string jsonString;
+    try {
+      if (!File.Exists(BookingsLocation))
+        jsonString = "[]";
+      else
+        jsonString = File.ReadAllText(BookingsLocation);
+    } catch (FileNotFoundException e)
+    {
+      Console.WriteLine($"Something occurred while trying to read data: {e.Message}");
+      return [];
+    }
     return JsonSerializer.Deserialize<List<Booking>>(jsonString)!;
   }
   public static List<User> GetUsers()
   {
     string jsonString = File.ReadAllText(UserLocation);
     return JsonSerializer.Deserialize<List<User>>(jsonString)!;
+  }
+
+  public static void addBooking(Booking newBooking)
+  {
+    var bookings = GetBookings();
+    bookings.Add(newBooking);
+    SaveData(bookings);
   }
   public static List<Flight> GetAllFlights() => [
     new Flight {
