@@ -4,9 +4,9 @@ namespace AirportBookingApp.Domain;
 
 public class Booking : ISavableData
 {
-  public required Guid Id { get; init; }
+  public Guid Id { get; init; } = Guid.NewGuid();
   public required Guid PassengerId { get; init; }
   public required Guid FlightId { get; init; }
   public required FlightClass BookedClass { get; set; }
-  public required BookingStatus Status { get; set; }
+  public BookingStatus Status { get; set; } = BookingStatus.Valid;
 }
