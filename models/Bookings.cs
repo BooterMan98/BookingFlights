@@ -1,3 +1,5 @@
+using AirportBookingApp.Persistence;
+
 namespace AirportBookingApp.Domain;
 
 public class Booking : ISavableData

@@ -1,4 +1,6 @@
 using CsvHelper.Configuration.Attributes;
+using AirportBookingApp.Persistence;
+
 namespace AirportBookingApp.Domain;
 
 public class Flight : ISavableData
