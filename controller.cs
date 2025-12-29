@@ -1,11 +1,11 @@
-
-using System.Reflection;
-using System.Collections.Generic;
-
-using System.Linq;
-using System.ComponentModel.DataAnnotations;
-
+using AirportBookingApp.Persistence;
 using AirportBookingApp.Domain;
+using System.Numerics;
+using System.Globalization;
+using System.Text;
+using AirportBookingApp.Queries;
+
+namespace AirportBookingApp.ConsoleApp;
 
 class Controller
 {
@@ -17,27 +17,19 @@ class Controller
     {    
       string firstName = AskforStringInput("Please enter your first name:");
       var users = Reposository.GetUsers();
-      
-      var usersWithName = users
-        .Where(user => user.FirstName == firstName);
-        // .Select(user => user);
-      var count = usersWithName.Count();
-      if (count == 1)
-      {
-        CurrentUser = usersWithName.First();
-        return;
-      }
       string lastName = AskforStringInput("Please enter your last name:");
-      var usersWithNameAndLastName = users
-        .Where(user => user.FirstName == firstName && user.LastName == lastName);
+      User? user = null;
+      try {
+      user = users
+        .SingleOrDefault(user => user.FirstName == firstName && user.LastName == lastName);
         // .Select(user => user);
-      
-      if (usersWithNameAndLastName.Count() == 1)
+        CurrentUser = user;
+      } catch (InvalidOperationException)
       {
-        CurrentUser = usersWithNameAndLastName.First();
-        return;
+        Console.WriteLine("More than one result was found. Please review the user storage for name duplicates.");
+        Environment.Exit(1);
       }
-      if (!usersWithName.Any() && !usersWithNameAndLastName.Any())
+      if (user is null)
       {
         
         string answer = AskforStringInput($"""
@@ -62,23 +54,66 @@ class Controller
     }
 
   }
-
-  public void DisplayCommands()
+  
+  public bool AskForCmdAndExec()
   {
-    if (CurrentUser is null) return;
-    switch (CurrentUser.Role) {
-      case UserType.Client:
-        {
-          break;
-        }
-      case UserType.Admin:
-        {
-          break;
-        }
+    var posibleCmd = AskforStringInput(GetCmdPrompt());
+    Command cmd = Command.ParseFromString(posibleCmd);
+    switch (cmd) {
+      case Command.SearchFlights: {
+        SearchFlights();
+        break;
+      }
+      case Command.BookFlight: {
+        break;
+      }
+      case Command.ModifyUserBooking: {
+        break;
+      }
+      case Command.CancelUserBooking: {
+        break;
+      }
+      case Command.ViewUserBookings: {
+        break;
+      }
+      case Command.ViewAllBookings: {
+        break;
+      }
+      case Command.UploadFlights: {
+        break;
+      }
+      case Command.VerifyLastUploadedFlightData: {
+        break;
+      }
+      case Command.ViewFlightDataContstraints: {
+        break;
+      }
+      case Command.Exit: {
+        return false;
+      }
+      case Command.Unknown: {
+        break;
+      }
     }
+    return true;
   }
 
-  public void salute()
+  private string GetCmdPrompt()
+  {
+    if (CurrentUser is null) return "";
+    var cmdPromptBuilder = new StringBuilder();
+    cmdPromptBuilder.AppendLine("Please enter one of the following commands");
+    var template = "{0} : {1}";
+    foreach (var cmd in CurrentUser.AvailableCommands)
+    {
+      var cmdDescriptor = String.Format(template, cmd.StringCmd, cmd.Description);
+      cmdPromptBuilder.AppendLine(cmdDescriptor);
+    }
+    return cmdPromptBuilder.ToString();
+  }
+
+
+  public void Salute()
   {
     if (CurrentUser is null) return;
   
@@ -98,5 +133,131 @@ class Controller
     }
   }
 
+  private static TNumber AskforNumberInput<TNumber>(string prompt) where TNumber : INumber<TNumber>
+  {
+    while (true) {
+      Console.WriteLine(prompt);
+      string? input = Console.ReadLine();
+      var allowedNumbers = NumberStyles.Any;
+      if (TNumber.TryParse(input, allowedNumbers, null, out TNumber? number))
+        return number; 
 
+      Console.WriteLine("Input not valid. Try again.");
+    }
+  }
+
+  private static TEnum AskForEnumInput<TEnum>(string prompt) where TEnum: struct, Enum
+  {
+    while (true) {
+      Console.WriteLine(prompt);
+      string? input = Console.ReadLine();
+      if (Enum.TryParse(input, out TEnum result))
+        return result;
+
+      Console.WriteLine("Input not valid. Try again.");
+    }
+
+  }
+#region Commads executions
+  private void SearchFlights()
+  {
+    Console.WriteLine("Searching for Flights...");
+    var flights = Reposository.GetAllFlights();
+    IEnumerable<Flight> filteredFlights = flights;
+    string responce = AskforStringInput("Do you want to search filter your search? y/any");
+    if ( responce == "y")
+    {
+      var parameterSearchDescriptions = """
+      Please enter the number of the desired parameters:
+      1: Price
+      2: Departure Country
+      3: Destination Country
+      4: Departure Date
+      5: Departure Airport
+      6: Arrival Airport
+      7: Flight Class
+      """;
+      string shouldContinue;
+
+      do 
+      {
+        var parameter = AskForEnumInput<FlightSearchParameter>(parameterSearchDescriptions);
+        switch (parameter) {
+          case FlightSearchParameter.Price:
+            { 
+              var input = AskforNumberInput<Decimal>("Enter a number");
+              filteredFlights = filteredFlights.ByExactPrice(input);
+              break;
+            }        
+          case FlightSearchParameter.DepartureCountry:
+            {
+              var input = AskforStringInput("Enter the country name");
+              filteredFlights = filteredFlights.ByDepartureCountry(input);
+              break;
+            }
+          case FlightSearchParameter.DestinationCountry:
+            {
+              var input = AskforStringInput("Enter the country name");
+              filteredFlights = filteredFlights.ByDestinationCountry(input);
+              break;
+            }
+          case FlightSearchParameter.DepartureAirport:
+            {
+              var input = AskforStringInput("Enter airport abbreviation");
+              filteredFlights = filteredFlights.ByDepartureAirport(input);
+              break;
+            }
+          case FlightSearchParameter.ArrivalAirport:
+            {
+              var input = AskforStringInput("Enter airport abbreviation");
+              filteredFlights = filteredFlights.ByArrivalAirport(input);
+              break;
+            }
+          case FlightSearchParameter.FlightClass:
+            {
+              var input = AskForEnumInput<FlightClass>("Enter the class Name");
+              filteredFlights = filteredFlights.ByClass(input);
+              break;
+            }
+          case FlightSearchParameter.DepartureDate:
+            {
+              var input = AskforStringInput("Enter the date: (YYYY-MM-DD)");
+              if (DateTime.TryParse(input, out var dateParameter))
+                filteredFlights = filteredFlights.ByDepartureDate(dateParameter);
+              break;
+            }
+        }
+        shouldContinue = AskforStringInput("Do you want to add more parameters in your search? y/any");
+      } while (shouldContinue == "y");
+    }
+    foreach (var flight in filteredFlights)
+    {
+      var template = """
+      Flight from {0} to {1} at {2},
+      Departing from airport {3}. Arriving at airport {4}
+      Classes available: {5}
+      Prices per Class: {6}
+      ---
+      """;
+
+      var pricePerClassTemplate = "{0}: ${1}";
+      string pricesStr;
+      List<string> pricesList = [];
+      foreach (var flightClass in Enum.GetValues<FlightClass>())
+      {
+        if (flight.AvailableClasses.HasFlag(flightClass))
+        {
+          var classPriceStr = string.Format(pricePerClassTemplate, flightClass, flight.PricePerClass[flightClass]);
+          pricesList.Add(classPriceStr);
+        }
+      }
+      pricesStr = string.Join(" | ", pricesList);
+      Console.WriteLine("#######");
+
+      Console.WriteLine(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate,
+      flight.DepartureAirport, flight.ArrivalAirport, flight.AvailableClasses, pricesStr);
+      Console.WriteLine("#######");
+    }
+  }
+#endregion
 }
