@@ -307,5 +307,31 @@ class Controller
   }
 
 
+  private void ViewUserBookings()
+  {
+    var userBookings = Reposository.GetBookings().byPassengerID(CurrentUser!.Id);
+    
+    if (!userBookings.Any())
+    {
+      Console.WriteLine("You have not made any bookings yet.");
+      return;
+    }
+
+    StringBuilder result = new();
+    var template = """
+      Flight from {0} to {1} at {2},
+      Departing from airport {3}. Arriving at airport {4}
+      Booked class: {5}
+      Status: {6}
+    """;
+
+    result.AppendLine("=========");
+    foreach( var booking in userBookings)
+    {
+      var flight = Reposository.GetFlights().Single(flight => flight.Id == booking.FlightId);
+      result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status));
+      result.AppendLine("=========");
+    }
+  }
 #endregion
 }
