@@ -86,6 +86,7 @@ class Controller
         break;
       }
       case Command.UploadFlights: {
+        UploadFlights();
         break;
       }
       case Command.VerifyLastUploadedFlightData: {
@@ -434,6 +435,21 @@ class Controller
     Reposository.SaveData(AllBookings);
 
     Console.WriteLine("Booking cancelled.");
+
+  }
+
+  public void UploadFlights()
+  {
+    string? path;
+    path = AskforStringInput("Please enter absolute path for csv file");
+    var newFlights = Reposository.ReadCsvFlight(path);
+
+    var flights = Reposository.GetFlights();
+
+    var updatedFlights = flights.Union(newFlights, new FlightHelper());
+
+    Reposository.SaveData(updatedFlights.ToList());
+
 
   }
 #endregion

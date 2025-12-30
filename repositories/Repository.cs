@@ -140,11 +140,14 @@ public static List<Booking> GetBookings()
     csv.WriteRecords(items);
   }    
 
-  public static List<Flight> Read()
+  public static List<Flight> ReadCsvFlight(string path)
   {
-    using (var reader = new StreamReader("./flights.csv"))
+    if (!File.Exists(path))
+      return [];
+    using (var reader = new StreamReader(path))
     using (var csv = new CsvReader(reader, CultureInfo.CurrentCulture))
     {
+      csv.Context.RegisterClassMap<FlightMap>();
       return csv.GetRecords<Flight>().ToList();
     }
   }
