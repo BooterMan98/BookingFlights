@@ -77,6 +77,7 @@ class Controller
         break;
       }
       case Command.ViewUserBookings: {
+        ViewUserBookings();
         break;
       }
       case Command.ViewAllBookings: {
