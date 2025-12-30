@@ -57,7 +57,15 @@ public static List<Booking> GetBookings()
       Console.WriteLine($"Something occurred while trying to read data: {e.Message}");
       return [];
     }
-    return JsonSerializer.Deserialize<List<Booking>>(jsonString)!;
+    try
+    {
+      return JsonSerializer.Deserialize<List<Booking>>(jsonString)!;
+    } catch(JsonException e)
+    {
+      Console.WriteLine($"Something ocurring while parsing booking.json contents: {e.Message}");
+      Console.WriteLine("Returning empty array");
+      return [];
+    }
   }
   public static List<User> GetUsers()
   {
