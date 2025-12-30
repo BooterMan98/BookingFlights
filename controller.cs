@@ -328,10 +328,25 @@ class Controller
     result.AppendLine("=========");
     foreach( var booking in userBookings)
     {
-      var flight = Reposository.GetFlights().Single(flight => flight.Id == booking.FlightId);
-      result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status));
+        var flight = RetrieveFlightFromBooking(booking);
+        result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status));
       result.AppendLine("=========");
     }
+    Console.WriteLine(result);
   }
 #endregion
+
+private Flight RetrieveFlightFromBooking(Booking booking)
+  {
+    var flights = Reposository.GetFlights();
+    try 
+    {
+      var flight = flights.Single(flight => flight.Id == booking.FlightId);
+      return flight;
+    } catch (InvalidOperationException e)
+    {
+      Console.WriteLine($"Something occurred while trying to ge flight with ID: {booking.FlightId}. Error Message: {e.Message}");
+      throw;
+    }
+  }
 }
