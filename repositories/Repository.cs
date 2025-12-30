@@ -71,6 +71,7 @@ public static List<Booking> GetBookings()
     bookings.Add(newBooking);
     SaveData(bookings);
   }
+[Obsolete]
   public static List<Flight> GetAllFlights() => [
     new Flight {
       DepartureCountry = "USA",

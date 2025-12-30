@@ -165,7 +165,7 @@ class Controller
   private void SearchFlights()
   {
     Console.WriteLine("Searching for Flights...");
-    var flights = Reposository.GetAllFlights();
+    var flights = Reposository.GetFlights();
     IEnumerable<Flight> filteredFlights = flights;
     string responce = AskforStringInput("Do you want to search filter your search? y/any");
     if ( responce == "y")
