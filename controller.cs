@@ -75,6 +75,7 @@ class Controller
         break;
       }
       case Command.CancelUserBooking: {
+        CancelBooking();
         break;
       }
       case Command.ViewUserBookings: {
@@ -394,6 +395,45 @@ class Controller
 
     bookingToEdit.BookedClass = newFlightClass;
     Reposository.SaveData(AllBookings);
+
+  }
+
+    public void CancelBooking()
+  // TODO: refactor to reduce many code duplications
+  {
+    var AllBookings = Reposository.GetBookings();
+    var userBookings = AllBookings.byPassengerID(CurrentUser!.Id).byStatus(BookingStatus.Valid);
+    if (!userBookings.Any())
+    {
+      Console.WriteLine("You have not made any bookings or any valid ones.");
+      return;
+    }
+
+    StringBuilder result = new();
+    var template = """
+      {7})    Flight from {0} to {1} at {2},
+              Departing from airport {3}. Arriving at airport {4}
+              Booked class: {5}
+              Status: {6}
+    """;
+    result.AppendLine("=========");
+    foreach ((int index, var booking) in userBookings.Index())
+    {
+      var flight = RetrieveFlightFromBooking(booking);
+              result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status, index));
+        result.AppendLine("=========");
+    }
+    Console.WriteLine(result);
+    int chosenBookingIndex;
+    do {
+    chosenBookingIndex = AskforNumberInput<int>("Please select one booking from the list above. To select, enter the number of the booking");
+    } while (chosenBookingIndex < 0 || chosenBookingIndex >= userBookings.Count());
+
+    var bookingToCancel = userBookings.ElementAt(chosenBookingIndex);
+    bookingToCancel.Status = BookingStatus.Cancelled;
+    Reposository.SaveData(AllBookings);
+
+    Console.WriteLine("Booking cancelled.");
 
   }
 #endregion

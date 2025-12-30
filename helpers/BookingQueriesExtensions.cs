@@ -89,6 +89,10 @@ extension (IEnumerable<Booking> bookings)
     {
       return bookings.Where(book => flightClass.HasFlag(book.BookedClass));
     }
+    public IEnumerable<Booking> byStatus(BookingStatus status)
+    {
+      return bookings.Where(book => book.Status == status);
+    }
   }
 #endregion
 
