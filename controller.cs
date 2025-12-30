@@ -71,6 +71,7 @@ class Controller
         break;
       }
       case Command.ModifyUserBooking: {
+        ModifyBooking();
         break;
       }
       case Command.CancelUserBooking: {
@@ -295,7 +296,7 @@ class Controller
       isNotSingleFlag = ((int)chosenClass & ((int)chosenClass -1)) != 0;
       isClassNotAvailable = !chosenFlight.AvailableClasses.HasFlag(chosenClass);
     } while (isClassNotAvailable || isNotSingleFlag);
-    
+  
     Booking newBooking = new()
     {
       PassengerId = CurrentUser.Id,
@@ -331,9 +332,69 @@ class Controller
     {
         var flight = RetrieveFlightFromBooking(booking);
         result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status));
-      result.AppendLine("=========");
+        result.AppendLine("=========");
     }
     Console.WriteLine(result);
+  }
+
+
+  public void ModifyBooking()
+  // TODO: refactor to reduce many code duplications
+  {
+    var AllBookings = Reposository.GetBookings();
+    var userBookings = AllBookings.byPassengerID(CurrentUser!.Id);
+    if (!userBookings.Any())
+    {
+      Console.WriteLine("You have not made any bookings yet.");
+      return;
+    }
+
+    StringBuilder result = new();
+    var template = """
+      {7})    Flight from {0} to {1} at {2},
+              Departing from airport {3}. Arriving at airport {4}
+              Booked class: {5}
+              Status: {6}
+    """;
+    result.AppendLine("=========");
+    foreach ((int index, var booking) in userBookings.Index())
+    {
+      var flight = RetrieveFlightFromBooking(booking);
+              result.AppendLine(string.Format(template, flight.DepartureCountry, flight.DestinationCountry, flight.DepartureDate, flight.DepartureAirport, flight.ArrivalAirport, booking.BookedClass, booking.Status, index));
+        result.AppendLine("=========");
+    }
+    Console.WriteLine(result);
+    int chosenBookingIndex;
+    do {
+    chosenBookingIndex = AskforNumberInput<int>("Please select one booking from the list above. To select, enter the number of the booking");
+    } while (chosenBookingIndex < 0 || chosenBookingIndex >= userBookings.Count());
+
+    var bookingToEdit = userBookings.ElementAt(chosenBookingIndex);
+    var bookedFlight = RetrieveFlightFromBooking(bookingToEdit);
+
+    FlightClass newFlightClass;
+    StringBuilder pricesPerClass = new();
+    pricesPerClass.AppendLine("Please select one of the following classes to modify booking");
+    foreach (var flightClass in Enum.GetValues<FlightClass>())
+    {
+      if (bookedFlight.AvailableClasses.HasFlag(flightClass)) {
+              var classPriceStr = $"{(int)flightClass} - {flightClass}: ${bookedFlight.PricePerClass[flightClass]}";
+              pricesPerClass.AppendLine(classPriceStr);
+      }
+    }
+        bool isNotSingleFlag;
+    bool isClassNotAvailable;
+
+    do
+    {
+      newFlightClass = AskForEnumInput<FlightClass>(pricesPerClass.ToString());
+      isNotSingleFlag = ((int)newFlightClass & (int)newFlightClass - 1) != 0;
+      isClassNotAvailable = !bookedFlight.AvailableClasses.HasFlag(newFlightClass);
+    } while ( isClassNotAvailable | isNotSingleFlag);
+
+    bookingToEdit.BookedClass = newFlightClass;
+    Reposository.SaveData(AllBookings);
+
   }
 #endregion
 
