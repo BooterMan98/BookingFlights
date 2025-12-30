@@ -75,6 +75,21 @@ public static class BookingQueriesExtensions
 
 #region Booking Filter Merthods
 // TODO
+extension (IEnumerable<Booking> bookings)
+  {
+    public IEnumerable<Booking> byPassengerID(Guid passengerId)
+    {
+     return bookings.Where(book => book.PassengerId == passengerId); 
+    }
+    public IEnumerable<Booking> byFlightID(Guid flightID)
+    {
+      return bookings.Where(book => book.FlightId == flightID);
+    }
+    public IEnumerable<Booking> byFlightClass(FlightClass flightClass)
+    {
+      return bookings.Where(book => flightClass.HasFlag(book.BookedClass));
+    }
+  }
 #endregion
 
 }
