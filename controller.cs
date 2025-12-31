@@ -92,7 +92,7 @@ class Controller
         break;
       }
       case Command.VerifyLastUploadedFlightData: {
-VerifyLastUploadedFlightData();
+        VerifyLastUploadedFlightData();
         break;
       }
       case Command.ViewFlightDataContstraints: {
@@ -447,9 +447,17 @@ VerifyLastUploadedFlightData();
     path = AskforStringInput("Please enter absolute path for csv file");
     var newFlights = Reposository.ReadCsvFlight(path);
 
+    lastFlightUpload = newFlights;
+
+    var validatedFlights = newFlights.Where( flight => ModelValidator.TryValidateModel(flight, out _));
+
     var flights = Reposository.GetFlights();
 
-    var updatedFlights = flights.Union(newFlights, new FlightHelper());
+    var updatedFlights = flights.Union(validatedFlights, new FlightHelper());
+
+    var flightsAddedCount = validatedFlights.Except(flights, new FlightHelper()).Count();
+
+    Console.WriteLine($"{flightsAddedCount} flights added!");
 
     Reposository.SaveData(updatedFlights.ToList());
 
