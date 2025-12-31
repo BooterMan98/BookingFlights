@@ -96,6 +96,7 @@ class Controller
         break;
       }
       case Command.ViewFlightDataContstraints: {
+        ViewFlightDataContstraints();
         break;
       }
       case Command.Exit: {
@@ -475,9 +476,16 @@ public void VerifyLastUploadedFlightData()
       }
     }
   }
+
+public void ViewFlightDataContstraints()
+  {
+    Console.WriteLine("Flight Data Constraints:");
+    
+    ModelConstraintsVisualizer.GetPropertyConstraints(typeof(Flight));
+  }
 #endregion
 
-private Flight RetrieveFlightFromBooking(Booking booking)
+private static Flight RetrieveFlightFromBooking(Booking booking)
   {
     var flights = Reposository.GetFlights();
     try 
