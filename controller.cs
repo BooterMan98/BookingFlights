@@ -13,6 +13,8 @@ class Controller
 
   private IEnumerable<Flight> lastSearchResults = [];
 
+  private IEnumerable<Flight> lastFlightUpload = [];
+
   public void FirstAction()
   {
     while (CurrentUser == null)
@@ -90,6 +92,7 @@ class Controller
         break;
       }
       case Command.VerifyLastUploadedFlightData: {
+VerifyLastUploadedFlightData();
         break;
       }
       case Command.ViewFlightDataContstraints: {
@@ -451,6 +454,18 @@ class Controller
     Reposository.SaveData(updatedFlights.ToList());
 
 
+  }
+
+
+public void VerifyLastUploadedFlightData()
+  {
+    foreach (var flightToValidate in lastFlightUpload)
+    {
+    if (!ModelValidator.TryValidateModel(flightToValidate, out var results))
+      {
+        results.ForEach( r => Console.WriteLine(r.ErrorMessage));
+      }
+    }
   }
 #endregion
 
