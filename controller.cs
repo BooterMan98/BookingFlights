@@ -167,8 +167,24 @@ class Controller
 
       Console.WriteLine("Input not valid. Try again.");
     }
-
   }
+
+/// <summary>
+/// Creates a multiline strings that details posible int values for an Enum Type
+/// </summary>
+/// <typeparam name="TEnum">The Enum type to get values from </typeparam>
+/// <returns>A multine string</returns>
+  private static string GetEnumOptionsForPrompt<TEnum>() where TEnum: struct, Enum
+  {
+    var enumValues = Enum.GetValues<TEnum>();
+    StringBuilder optionsBuilder = new();
+    foreach (var value in enumValues)
+    {
+      optionsBuilder.AppendLine($"{(int)(object)value}: {value.ToString()}");
+    }
+    return optionsBuilder.ToString();
+  }
+
 #region Commads executions
   private void SearchFlights()
   {
