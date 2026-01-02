@@ -194,66 +194,10 @@ class Controller
     string responce = AskforStringInput("Do you want to search filter your search? y/any");
     if ( responce == "y")
     {
-      var parameterSearchDescriptions = """
-      Please enter the number of the desired parameters:
-      1: Price
-      2: Departure Country
-      3: Destination Country
-      4: Departure Date
-      5: Departure Airport
-      6: Arrival Airport
-      7: Flight Class
-      """;
       string shouldContinue;
-
       do 
       {
-        var parameter = AskForEnumInput<FlightSearchParameter>(parameterSearchDescriptions);
-        switch (parameter) {
-          case FlightSearchParameter.Price:
-            { 
-              var input = AskforNumberInput<Decimal>("Enter a number");
-              filteredFlights = filteredFlights.ByExactPrice(input);
-              break;
-            }        
-          case FlightSearchParameter.DepartureCountry:
-            {
-              var input = AskforStringInput("Enter the country name");
-              filteredFlights = filteredFlights.ByDepartureCountry(input);
-              break;
-            }
-          case FlightSearchParameter.DestinationCountry:
-            {
-              var input = AskforStringInput("Enter the country name");
-              filteredFlights = filteredFlights.ByDestinationCountry(input);
-              break;
-            }
-          case FlightSearchParameter.DepartureAirport:
-            {
-              var input = AskforStringInput("Enter airport abbreviation");
-              filteredFlights = filteredFlights.ByDepartureAirport(input);
-              break;
-            }
-          case FlightSearchParameter.ArrivalAirport:
-            {
-              var input = AskforStringInput("Enter airport abbreviation");
-              filteredFlights = filteredFlights.ByArrivalAirport(input);
-              break;
-            }
-          case FlightSearchParameter.FlightClass:
-            {
-              var input = AskForEnumInput<FlightClass>("Enter the class Name");
-              filteredFlights = filteredFlights.ByClass(input);
-              break;
-            }
-          case FlightSearchParameter.DepartureDate:
-            {
-              var input = AskforStringInput("Enter the date: (YYYY-MM-DD)");
-              if (DateTime.TryParse(input, out var dateParameter))
-                filteredFlights = filteredFlights.ByDepartureDate(dateParameter);
-              break;
-            }
-        }
+        filteredFlights = FilterFlight(filteredFlights);
         shouldContinue = AskforStringInput("Do you want to add more parameters in your search? y/any");
       } while (shouldContinue == "y");
     }
@@ -501,6 +445,60 @@ public void ViewFlightDataContstraints()
   }
 #endregion
 
+
+private static IEnumerable<Flight> FilterFlight(IEnumerable<Flight> flights)
+  {
+    var parameterSearchDescriptions = new StringBuilder();
+
+    parameterSearchDescriptions.AppendLine("Please choose one of the following search parameters:");
+    parameterSearchDescriptions.Append(GetEnumOptionsForPrompt<FlightSearchParameter>());
+
+    var parameter = AskForEnumInput<FlightSearchParameter>(parameterSearchDescriptions.ToString());
+    switch (parameter) {
+      case FlightSearchParameter.Price:
+        { 
+          var input = AskforNumberInput<Decimal>("Enter a number");
+          return flights.ByExactPrice(input);
+        }        
+      case FlightSearchParameter.DepartureCountry:
+        {
+          var input = AskforStringInput("Enter the country name");
+          return flights.ByDepartureCountry(input);
+        }
+      case FlightSearchParameter.DestinationCountry:
+        {
+          var input = AskforStringInput("Enter the country name");
+          return flights.ByDestinationCountry(input);
+        }
+      case FlightSearchParameter.DepartureAirport:
+        {
+          var input = AskforStringInput("Enter airport abbreviation");
+          return flights.ByDepartureAirport(input);
+        }
+      case FlightSearchParameter.ArrivalAirport:
+        {
+          var input = AskforStringInput("Enter airport abbreviation");
+          return flights.ByArrivalAirport(input);
+        }
+      case FlightSearchParameter.FlightClass:
+        {
+          var flightClassPropmt = $"""
+          Please choose one of the following flight classes:
+          {GetEnumOptionsForPrompt<FlightClass>()}
+          """;
+          var input = AskForEnumInput<FlightClass>("Enter the class Name");
+          return flights.ByClass(input);
+        }
+      case FlightSearchParameter.DepartureDate:
+        {
+          var input = AskforStringInput("Enter the date: (YYYY-MM-DD)");
+          if (DateTime.TryParse(input, out var dateParameter))
+            return flights.ByDepartureDate(dateParameter);
+          break;
+        }
+    }
+    return flights;
+  }
 private static Flight RetrieveFlightFromBooking(Booking booking)
   {
     var flights = Reposository.GetFlights();
