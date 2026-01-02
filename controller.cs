@@ -85,6 +85,7 @@ class Controller
         break;
       }
       case Command.ViewAllBookings: {
+        ViewBookings();
         break;
       }
       case Command.UploadFlights: {
@@ -443,6 +444,63 @@ public void ViewFlightDataContstraints()
     
     ModelConstraintsVisualizer.GetPropertyConstraints(typeof(Flight));
   }
+
+private void ViewBookings()
+  {
+    IEnumerable<Booking> unfilteredBookings = Reposository.GetBookings();
+    IEnumerable<Flight> unfilteredFlights = Reposository.GetFlights();
+    IEnumerable<User> unfilteredUsers = Reposository.GetUsers();
+
+    IEnumerable<Flight> filteredFlights;
+    IEnumerable<Booking> filteredBookings;
+    IEnumerable<User> filteredUsers;
+
+
+    var filterBookingAnswer = AskforStringInput("Do you want to filter bookings? y/any");
+    
+    if (filterBookingAnswer == "y")
+    {
+      string shouldContinue;
+      do {
+        (filteredFlights, filteredBookings, filteredUsers) = FilterBookingDetails(unfilteredFlights, unfilteredBookings, unfilteredUsers);
+        shouldContinue = AskforStringInput("Continue filtering? y/any");
+        unfilteredFlights = filteredFlights;
+        unfilteredBookings = filteredBookings;
+        unfilteredUsers = filteredUsers;
+      } while (shouldContinue == "y");
+    } else
+    {
+      filteredBookings = unfilteredBookings;
+      filteredFlights = unfilteredFlights;
+      filteredUsers = unfilteredUsers;
+    }
+
+    IEnumerable<BookingDetails> bookingDetails = 
+      from booking in filteredBookings
+      join flight in filteredFlights on booking.FlightId equals flight.Id
+      join user in filteredUsers on booking.PassengerId equals user.Id
+      select new BookingDetails()
+      {
+        BookedFlight = flight,
+        Passenger = user,
+        BookingInfo = booking
+      };
+    StringBuilder result = new();
+    var template = """
+              Passenger: {8} {9}.
+      {7})    Flight from {0} to {1} at {2},
+              Departing from airport {3}. Arriving at airport {4}
+              Booked class: {5}
+              Status: {6}
+    """;
+    result.AppendLine("=========");
+    foreach ((int index, var bookingDetail) in bookingDetails.Index())
+    {
+        result.AppendLine(string.Format(template, bookingDetail.BookedFlight.DepartureCountry, bookingDetail.BookedFlight.DestinationCountry, bookingDetail.BookedFlight.DepartureDate, bookingDetail.BookedFlight.DepartureAirport, bookingDetail.BookedFlight.ArrivalAirport, bookingDetail.BookingInfo.BookedClass, bookingDetail.BookingInfo.Status, index, bookingDetail.Passenger.FirstName, bookingDetail.Passenger.LastName));
+        result.AppendLine("=========");
+    }
+    Console.WriteLine(result);
+  }
 #endregion
 
 
@@ -499,6 +557,45 @@ private static IEnumerable<Flight> FilterFlight(IEnumerable<Flight> flights)
     }
     return flights;
   }
+
+  private static (IEnumerable<Flight>, IEnumerable<Booking>, IEnumerable<User>) FilterBookingDetails(IEnumerable<Flight> unfilteredFlights, IEnumerable<Booking> unfilteredBookings, IEnumerable<User> unfilteredUsers)
+  {
+    var parameterSearchDescriptions =  new StringBuilder();
+    parameterSearchDescriptions.AppendLine("Please choose one of the following search parameters:");
+    parameterSearchDescriptions.Append(GetEnumOptionsForPrompt<BookingSearchParameter>());
+    var parameter = AskForEnumInput<BookingSearchParameter>(parameterSearchDescriptions.ToString());
+    switch (parameter)
+    {
+      case BookingSearchParameter.FlightParameters: 
+      {
+        var filteredFlight = FilterFlight(unfilteredFlights);
+        return (filteredFlight, unfilteredBookings, unfilteredUsers);
+      }
+      case BookingSearchParameter.BookedClass:
+        {
+          var BookedclassPrompt = $"""
+          Please enter one of the folowing options:
+          {GetEnumOptionsForPrompt<FlightClass>()}
+          """;
+          var requestedClass = AskForEnumInput<FlightClass>(BookedclassPrompt);
+          var filteredBookings = unfilteredBookings.byFlightClass(requestedClass);
+          return (unfilteredFlights, filteredBookings, unfilteredUsers);
+        }
+        case BookingSearchParameter.PassengerName:
+        {
+          var firstName = AskforStringInput("Please enter first name");
+          var lastName =AskforStringInput("Please enter last name");
+          var filteredUsers = 
+            from user in unfilteredUsers
+            where (user.FirstName == firstName) && (user.LastName == lastName)
+            select user;
+          return (unfilteredFlights, unfilteredBookings, filteredUsers);
+        }
+    }
+
+    return (unfilteredFlights, unfilteredBookings, unfilteredUsers);
+  }
+
 private static Flight RetrieveFlightFromBooking(Booking booking)
   {
     var flights = Reposository.GetFlights();
