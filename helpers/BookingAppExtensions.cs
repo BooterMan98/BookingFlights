@@ -87,13 +87,15 @@ extension(User user)
               Command.BookFlight,
               Command.ViewUserBookings,
               Command.ModifyUserBooking,
-              Command.CancelUserBooking
+              Command.CancelUserBooking,
+              Command.Exit
                       ],
           UserType.Admin => [
                         Command.ViewAllBookings,
               Command.UploadFlights,
               Command.VerifyLastUploadedFlightData,
-              Command.ViewFlightDataContstraints
+              Command.ViewFlightDataContstraints,
+              Command.Exit
                       ],
           _ => [],
         };
